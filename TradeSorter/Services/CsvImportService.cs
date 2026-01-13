@@ -10,10 +10,48 @@ namespace TradeSorter.Services
     public class CsvImportService
     {
         private static readonly string[] DateFormats =
-        {
-            "MM/dd/yyyy HH:mm:ss",
-            "M/d/yyyy HH:mm:ss"
-        };
+  {
+    "MM/dd/yyyy HH:mm:ss",
+    "M/d/yyyy HH:mm:ss",
+
+    "dd-MM-yyyy HH:mm",
+    "dd-MM-yyyy HH:mm:ss",
+
+    "dd/MM/yyyy HH:mm",
+    "dd/MM/yyyy HH:mm:ss",
+
+    "MM-dd-yyyy HH:mm",
+    "MM-dd-yyyy HH:mm:ss",
+
+    "dd-MM-yyyy",
+    "dd/MM/yyyy",
+    "MM-dd-yyyy",
+    "MM/dd/yyyy",
+
+    "yyyy-MM-ddTHH:mm:ss",
+    "yyyy-MM-ddTHH:mm:ssZ",
+    "yyyy-MM-ddTHH:mm:ss.fff",
+    "yyyy-MM-ddTHH:mm:ss.fffZ",
+
+    "yyyyMMdd",
+    "yyyyMMddHHmm",
+    "yyyyMMddHHmmss"
+};
+
+        string[] timeFormats = new[]
+  {
+    @"m\:ss",
+    @"m\:ss\.f",
+    @"m\:ss\.ff",
+    @"h\:mm\:ss",
+    @"h\:mm\:ss\.f",
+    @"h\:mm\:ss\.ff",
+    @"h\:mm\:ss\.fff",
+    @"h\:mm\:ss\.ffff",
+    @"h\:mm\:ss\.fffff",
+    @"h\:mm\:ss\.ffffff",
+    @"h\:mm\:ss\.fffffff"
+};
 
         public List<TradeRow> ReadTrades(string filePath)
         {
@@ -38,8 +76,11 @@ namespace TradeSorter.Services
                             CultureInfo.InvariantCulture, DateTimeStyles.None, out var exitTime))
                         continue;
 
-                    if (!TimeSpan.TryParse(c[13], CultureInfo.InvariantCulture, out var timeGap))
+            
+
+                    if (!TimeSpan.TryParseExact(c[13], timeFormats, CultureInfo.InvariantCulture, out var timeGap))
                         continue;
+
 
                     trades.Add(new TradeRow
                     {

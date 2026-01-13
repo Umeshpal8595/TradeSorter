@@ -46,7 +46,6 @@ namespace TradeSorter.Services
                     ws.Cell(row, 12).Value = t.ExitId;
                     ws.Cell(row, 13).Value = t.Pnl;
                     ws.Cell(row, 14).Value = t.TimeGap;
-
                     row++;
                 }
 
