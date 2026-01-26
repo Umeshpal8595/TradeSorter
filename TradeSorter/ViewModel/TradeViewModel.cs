@@ -12,18 +12,22 @@ using TradeSorter.ViewModel;
 
 public class TradeViewModel : ViewModelBase
 {
-    public ObservableCollection<TradeRow> Trades { get; }
+    public ObservableCollection<TradeRow> Trades { get; } = new ObservableCollection<TradeRow>();
+    public ObservableCollection<TradeRow> TradesPL { get; }
         = new ObservableCollection<TradeRow>();
 
     public ICommand UploadCommand { get; }
     public ICommand ExportExcelCommand { get; }
+    public ICommand ExportPnLExcelCommand { get; }
 
     private readonly CsvImportService _importService = new();
+
 
     public TradeViewModel()
     {
         UploadCommand = new RelayCommand(UploadCsv);
         ExportExcelCommand = new RelayCommand(ExportExcel, () => Trades.Any());
+        ExportPnLExcelCommand = new RelayCommand(ExportPnLExcel, () => TradesPL.Any());
     }
 
     private void UploadCsv()
@@ -51,13 +55,18 @@ public class TradeViewModel : ViewModelBase
             }
 
             var raw = _importService.ReadTrades(dlg.FileName);
-            var processed = TradeRuleProcessor.ApplyRuleB(raw);
+            var processed = TradeRuleProcessor.ApplyRuleB(raw, RuleBMode.ProfitOnly);
+            var processedPL = TradeRuleProcessor.ApplyRuleB(raw, RuleBMode.ProfitLoss);
 
             Trades.Clear();
             foreach (var t in processed)
                 Trades.Add(t);
+            TradesPL.Clear();
+            foreach (var t in processedPL)
+                TradesPL.Add(t);
 
             ((RelayCommand)ExportExcelCommand).RaiseCanExecuteChanged();
+            ((RelayCommand)ExportPnLExcelCommand).RaiseCanExecuteChanged();
         }
         catch (Exception ex)
         {
@@ -80,6 +89,26 @@ public class TradeViewModel : ViewModelBase
         catch (IOException)
         {
             return true;
+        }
+    }
+    private void ExportPnLExcel()
+    {
+        try
+        {
+            var dlg = new SaveFileDialog
+            {
+                Filter = "Excel Files (*.xlsx)|*.xlsx",
+                FileName = "ProcessedTrades_PnL_RULEB.xlsx"
+            };
+
+            if (dlg.ShowDialog() != true)
+                return;
+         
+            ExcelExportService.Export(dlg.FileName, TradesPL);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "P/L Excel export failed");
         }
     }
 

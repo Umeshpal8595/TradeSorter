@@ -40,7 +40,10 @@
 
                     <Button Content="Download Excel"
                             Command="{Binding ExportExcelCommand}"
-                           />
+                      Margin="0,0,10,0"      />
+                    <Button Content="Download P/L Excel"
+        Command="{Binding ExportPnLExcelCommand}"
+       />
 
                 </StackPanel>
             </DockPanel>

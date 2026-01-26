@@ -5,26 +5,42 @@ using TradeSorter.Model;
 
 public static class TradeRuleProcessor
 {
-    public static List<TradeRow> ApplyRuleB(List<TradeRow> trades)
+    public static List<TradeRow> ApplyRuleB(List<TradeRow> trades, RuleBMode mode)
     {
         try
         {
-            var filtered = trades
-                .Where(t =>t.Pnl > 0 &&
-                        ((!string.IsNullOrWhiteSpace(t.LoginId) && t.LoginId.Trim().Length == 4
-                            ? t.TimeGap <= TimeSpan.FromMinutes(5)
-                            : t.TimeGap <= TimeSpan.FromMinutes(2)
-                        )
+            IEnumerable<TradeRow> filtered;
+            if (mode == RuleBMode.ProfitOnly)
+            {
+                filtered = trades
+               .Where(t => t.Pnl > 0 &&
+                       ((!string.IsNullOrWhiteSpace(t.LoginId) && t.LoginId.Trim().Length == 4
+                           ? t.TimeGap <= TimeSpan.FromMinutes(5)
+                           : t.TimeGap <= TimeSpan.FromMinutes(2)
+                       )
+                   )
+               )
+               .Select(t =>
+               {
+                   t.LoginId = t.LoginId?.Trim();
+                   t.EntryId = t.EntryId?.Trim();
+                   t.ExitId = t.ExitId?.Trim();
+                   return t;
+               });
+            }
+            else 
+            {
+               
+                filtered = trades.Where(t =>
+                    !string.IsNullOrWhiteSpace(t.LoginId) &&
+                    t.TimeGap <= (
+                        ((t.LoginId.Trim().Length == 4 && t.Pnl > 0) ||
+                         (t.LoginId.Trim().Length == 5 && t.Pnl < 0))
+                            ? TimeSpan.FromMinutes(5)
+                            : TimeSpan.FromMinutes(2)
                     )
-                )
-                .Select(t =>
-                {
-                    t.LoginId = t.LoginId?.Trim();
-                    t.EntryId = t.EntryId?.Trim();
-                    t.ExitId = t.ExitId?.Trim();
-                    return t;
-                });
-
+                );
+            }
             var sorted = filtered
                 .OrderByDescending(t => t.Pnl)
                 .ThenBy(t => t.TimeGap);
@@ -57,5 +73,5 @@ public static class TradeRuleProcessor
     }
 
 
-    
+
 }
